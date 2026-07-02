@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Q3_Report.pdf</title>
+<style>
+  :root {
+    --void: #0078d7;
+    --fault: #005ea6;
+    --glow: #ffffff;
+    --dim: #bcdcf7;
+    --amber: #d98c3f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    background: #0c0c0c;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Consolas', monospace;
+    cursor: none;
+  }
+
+  /* ---------- LAUNCH SCREEN ---------- */
+  #launcher {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: radial-gradient(ellipse at 50% 30%, #16202e 0%, #05070a 70%);
+    color: #cdd8e6;
+    cursor: default;
+  }
+  #launcher h1 {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    font-size: 20px;
+    color: #eef2f7;
+  }
+  #launcher p {
+    font-size: 13px;
+    color: #7c8ba0;
+    max-width: 360px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  #startBtn {
+    padding: 12px 28px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid var(--dim);
+    background: linear-gradient(180deg, #1c2c42, #101a29);
+    color: #eaf1fb;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  #startBtn:hover { border-color: var(--glow); transform: translateY(-1px); }
+  #exitHint {
+    font-size: 11px;
+    color: #56637a;
+    letter-spacing: 0.3px;
+  }
+  #exitHint kbd {
+    background: #1a2433;
+    border: 1px solid #2c3b52;
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #b9c6da;
+  }
+
+  /* ---------- CRASH SCREEN ---------- */
+  #crash {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+    background: var(--void);
+    color: #dce8fa;
+    position: relative;
+  }
+  .fault-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--fault);
+  }
+  .crash-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding-top: 9vh;
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+  .face { font-size: 72px; font-weight: 200; margin-bottom: 6px; line-height: 1; }
+  .headline { font-size: 26px; font-weight: 300; margin-bottom: 22px; letter-spacing: 0.2px; }
+  .body-text { font-size: 14.5px; line-height: 1.7; color: var(--glow); max-width: 640px; }
+  .progress-row { margin-top: 34px; font-size: 14.5px; color: #cddcf2; }
+  .progress-track {
+    margin-top: 10px;
+    width: 260px;
+    height: 3px;
+    background: #1a2c42;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--glow);
+  }
+  .stopcode {
+    margin-top: 48px;
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.4px;
+  }
+  .flicker { animation: flicker 6s infinite; }
+  @keyframes flicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: 0.82; }
+    98% { opacity: 1; }
+    99% { opacity: 0.9; }
+  }
+
+  #frozenCursor {
+    position: fixed;
+    width: 18px;
+    height: 26px;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+
+  #unlockOverlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.55);
+    z-index: 20;
+  }
+  #unlockBox {
+    background: #101a29;
+    border: 1px solid #263650;
+    border-radius: 10px;
+    padding: 26px 30px;
+    color: #dce8fa;
+    text-align: center;
+    cursor: default;
+  }
+  #unlockBox p { font-size: 13px; color: #8ea3c2; margin-top: 6px; }
+  #unlockRing {
+    width: 54px; height: 54px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 3px solid #263650;
+    border-top-color: var(--glow);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+  <!-- LAUNCH SCREEN -->
+  <div id="launcher">
+    <h1>Shared document</h1>
+    <p>Click to view the file.</p>
+    <button id="startBtn">Open document</button>
+    <div id="exitHint" style="visibility:hidden">To get out later: hold <kbd>Esc</kbd> for 3 seconds, anywhere on the crash screen.</div>
+  </div>
+
+  <!-- CRASH SCREEN -->
+  <div id="crash">
+    <div class="fault-bar"></div>
+    <div class="crash-inner flicker">
+      <div class="face">:(</div>
+      <div class="headline">Your computer ran into a problem and needs to restart.</div>
+      <div class="body-text">
+        We're just collecting some error info, and then we'll restart for you.
+        If you'd like to know more, you can search online later for the error code below.
+      </div>
+      <div class="progress-row">
+        Collecting diagnostic data&nbsp;<span id="pct">0</span>% complete
+        <div class="progress-track"><div class="progress-fill" id="fill"></div></div>
+      </div>
+      <div class="stopcode">CODE BROKE: CORRUPT_DOCUMENT_EXCEPTION</div>
+    </div>
+  </div>
+
+  <!-- fake frozen mouse cursor -->
+  <svg id="frozenCursor" viewBox="0 0 18 26" xmlns="http://www.w3.org/2000/svg">
+    <path d="M1 1 L1 20 L6 16 L9 24 L12.5 22.5 L9.5 15 L16 15 Z" fill="#fff" stroke="#000" stroke-width="1"/>
+  </svg>
+
+  <!-- unlock progress overlay -->
+  <div id="unlockOverlay">
+    <div id="unlockBox">
+      <div id="unlockRing"></div>
+      <div>Restoring desktop…</div>
+    </div>
+  </div>
+
+<script>
+  const launcher = document.getElementById('launcher');
+  const crash = document.getElementById('crash');
+  const startBtn = document.getElementById('startBtn');
+  const cursor = document.getElementById('frozenCursor');
+  const fill = document.getElementById('fill');
+  const pct = document.getElementById('pct');
+  const unlockOverlay = document.getElementById('unlockOverlay');
+
+  let percent = 0;
+  let progressTimer = null;
+
+  function trackOnce(e) {
+    cursor.style.left = (e.clientX - 1) + 'px';
+    cursor.style.top = (e.clientY - 1) + 'px';
+    cursor.style.display = 'block';
+    document.removeEventListener('mousemove', trackOnce); // freeze it here forever
+  }
+
+  function goFullscreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  }
+
+  function startCrash() {
+    launcher.style.display = 'none';
+    crash.style.display = 'block';
+    goFullscreen();
+
+    // freeze the cursor visually at current mouse position, then stop tracking it
+    document.addEventListener('mousemove', trackOnce);
+
+    // fake progress that stalls just short of 100 (a crashed PC never finishes)
+    percent = 0;
+    fill.style.width = '0%';
+    pct.textContent = '0';
+    progressTimer = setInterval(() => {
+      if (percent < 63) {
+        percent += Math.random() * 4;
+        percent = Math.min(percent, 63);
+        fill.style.width = percent + '%';
+        pct.textContent = Math.floor(percent);
+      } else {
+        clearInterval(progressTimer);
+      }
+    }, 220);
+  }
+
+  // If the browser force-exits real fullscreen (this always happens on a
+  // single Esc press — no page can prevent it), snap back into fullscreen
+  // the instant the user does anything at all (a fresh click/keypress is
+  // required by browsers to re-enter fullscreen). The crash screen itself
+  // never disappears during this — only the fullscreen framing blinks out
+  // and back.
+  let needsRefullscreen = false;
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && crash.style.display === 'block') {
+      needsRefullscreen = true;
+    }
+  });
+
+  function tryRefullscreen() {
+    if (needsRefullscreen) {
+      needsRefullscreen = false;
+      goFullscreen();
+    }
+  }
+  window.addEventListener('keydown', tryRefullscreen, true);
+  window.addEventListener('mousedown', tryRefullscreen, true);
+
+  startBtn.addEventListener('click', startCrash);
+
+  // Exit gesture: type the secret word anywhere on the crash screen.
+  // (Esc can't be used — browsers always let a single Esc instantly exit
+  // real fullscreen, and no page script can override or delay that.)
+  const SECRET_WORD = 'wakeup';
+  let typedBuffer = '';
+
+  window.addEventListener('keydown', (e) => {
+    if (crash.style.display !== 'block') return;
+    if (e.key.length !== 1) return; // ignore Shift, Esc, Enter, etc.
+
+    typedBuffer = (typedBuffer + e.key).slice(-SECRET_WORD.length).toLowerCase();
+    if (typedBuffer === SECRET_WORD) {
+      unlockOverlay.style.display = 'flex';
+      setTimeout(exitCrash, 900); // brief "restoring desktop" beat before revealing the launcher
+    }
+  });
+
+  function exitCrash() {
+    unlockOverlay.style.display = 'none';
+    crash.style.display = 'none';
+    cursor.style.display = 'none';
+    launcher.style.display = 'flex';
+    typedBuffer = '';
+    if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  }
+</script>
+</body>
+</html>
